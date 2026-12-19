@@ -25,7 +25,6 @@ PROGRESSOES_SAIR_TOTTO = 5      # progressões dentro de Totto Land pra poder sa
 DIAS_RESSINCRONIZAR_TOTTO = 7   # espera pra ressincronizar quando Totto é apontada
 PESO_AREA_ANTERIOR = 0.1        # chance relativa de ilhas de áreas já exploradas (área atual = 1)
 PESO_PRINCIPAL = 5              # chance relativa da ilha principal quando liberada
-PESOS_TIPO_AGULHA = {"E": 1, "M": 1, "I": 1}  # sorteio do tipo de cada agulha
 
 AGULHAS = {
     "E": {"rotulo": "Estável", "emoji": "🟢", "cd": 0, "prog": 1.0},
@@ -118,9 +117,11 @@ def _pool_normal(estado: dict, ilhas: list) -> list:
     return pool
 
 
-def _sortear_tipo(rng) -> str:
-    tipos = list(PESOS_TIPO_AGULHA)
-    return rng.choices(tipos, weights=[PESOS_TIPO_AGULHA[t] for t in tipos], k=1)[0]
+def _tipos_agulhas(rng) -> list:
+    """Sempre uma Estável, uma Moderada e uma Instável, em ordem aleatória."""
+    tipos = ["E", "M", "I"]
+    rng.shuffle(tipos)
+    return tipos
 
 
 def _agulha(ilha: dict, tipo: str) -> dict:
@@ -189,7 +190,7 @@ def sincronizar(estado: dict, ilhas: list, rng=random, agora=None, forcar: bool 
         e["totto_ressinc_em"] = (agora + datetime.timedelta(days=DIAS_RESSINCRONIZAR_TOTTO)).isoformat()
         return e
 
-    e["agulhas"] = [_agulha(i, _sortear_tipo(rng)) for i in escolhidas]
+    e["agulhas"] = [_agulha(i, t) for i, t in zip(escolhidas, _tipos_agulhas(rng))]
     return e
 
 

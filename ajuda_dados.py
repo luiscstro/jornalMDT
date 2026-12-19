@@ -34,7 +34,7 @@ COMANDOS = {
             ("forcar", "Só pro mestre: ignora a espera de 1 semana quando as agulhas apontam pra Totto Land."),
         ],
         "detalhes": (
-            "Sorteia **3 ilhas diferentes** pra onde o Log Pose aponta e o **tipo de cada agulha**:\n"
+            "Sorteia **3 ilhas diferentes** pra onde o Log Pose aponta e o **tipo de cada agulha** (sempre **uma de cada**, em ordem aleatória):\n"
             "🟢 **Estável**: CD normal, +1 progressão.\n"
             "🟡 **Moderada**: CD **+2**, +1,5 progressão.\n"
             "🔴 **Instável**: CD **+5**, +3 progressões, e **falhar leva ao Calm Belt**.\n\n"
