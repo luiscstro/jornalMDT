@@ -31,7 +31,7 @@ Ilhas: gerencie pelo painel `/navegacao` > 🏝️ Ilhas (➕ Adicionar / ➖ Re
    - 🔴 Instável: CD +5, **falha leva ao Calm Belt**, +3 progressões.
 3. Botões ✅/❌ da mensagem do `/navegar` (um por agulha): o mestre informa o resultado do Teste de Navegação.
    - Sucesso: chega à ilha, ganha a progressão da agulha (área atual).
-   - Falha: ilha secreta aleatória da **área atual** (sem progressão); se a agulha era Instável, ilha aleatória do **Calm Belt**. Em Totto Land não há ilha secreta: rola-se Desastre (`/encontromaritimo`).
+   - Falha: **10%** de achar uma ilha secreta aleatória da **área atual** (**+2 progressões**); se a agulha era Instável, **50%** de achar uma ilha aleatória do **Calm Belt** (**+3 progressões**). Se o sorteio não acha nada, o bando fica onde está, sem progressão (constantes `CHANCE_SECRETA`, `CHANCE_CALM`, `PROG_SECRETA`, `PROG_CALM`). Em Totto Land não há ilha secreta: rola-se Desastre (`/encontromaritimo`).
 4. Pool de sincronização: ilhas não visitadas da área atual (peso 1) e de áreas anteriores (peso `PESO_AREA_ANTERIOR` = 0,1). Ilhas de áreas ainda não exploradas nunca aparecem. Ilha visitada nunca volta.
 5. Ilha principal (Dressrosa 1→2, Wano 2→3, Elbaph 3→Laugh Tale) entra no pool com 20 progressões na área (peso `PESO_PRINCIPAL` = 5). Ao chegar nela a progressão zera e a próxima área é liberada. Na área 4, Laugh Tale sempre aparece numa agulha.
 6. **Totto Land** (Área 2):

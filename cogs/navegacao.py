@@ -163,16 +163,22 @@ def _embed_resultado(e: dict, res: dict) -> discord.Embed:
     elif tipo == "calm":
         embed = discord.Embed(
             title=f"🌀 Calm Belt — {ilha}",
-            description=("A agulha **Instável** falhou e o bando foi parar no **Calm Belt**!"
-                         + (f" (nível {res['nivel']})" if res.get("nivel") else "")), color=COR_ERRO)
+            description=("A agulha **Instável** falhou e o bando foi parar no **Calm Belt** e achou uma ilha!"
+                         + (f" (nível {res['nivel']})" if res.get("nivel") else "")
+                         + f" **+{prog} progressão**."), color=COR_ERRO)
     elif tipo == "secreta":
         embed = discord.Embed(
             title=f"🗝️ Ilha Secreta — {ilha}",
-            description="Falha na navegação: o bando se perdeu e descobriu uma **Ilha Secreta**! (sem progressão)", color=0x7B3FBF)
+            description=f"Falha na navegação: o bando se perdeu e descobriu uma **Ilha Secreta**! **+{prog} progressão**.", color=0x7B3FBF)
     elif tipo == "falha_totto":
         embed = discord.Embed(
             title="🌪️ Falha em Totto Land",
             description="Dentro de Totto Land não existem Ilhas Secretas. Rolem um **Desastre** com `/encontromaritimo` (Totto Land).",
+            color=COR_ERRO)
+    elif tipo == "falha_nada":
+        embed = discord.Embed(
+            description=("Falha na navegação" + (" (agulha **Instável**, no Calm Belt)" if res.get("calm") else "")
+                         + ", mas o bando **não achou nenhuma ilha**. Sem progressão; o bando segue onde está. Use `/navegar`."),
             color=COR_ERRO)
     elif tipo == "calm_vazio":
         embed = discord.Embed(description="A falha levaria ao Calm Belt, mas **não restam ilhas** novas lá. O bando segue onde está; use `/navegar`.", color=COR_ERRO)

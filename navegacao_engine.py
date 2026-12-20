@@ -25,6 +25,10 @@ PROGRESSOES_SAIR_TOTTO = 5      # progressões dentro de Totto Land pra poder sa
 DIAS_RESSINCRONIZAR_TOTTO = 7   # espera pra ressincronizar quando Totto é apontada
 PESO_AREA_ANTERIOR = 0.1        # chance relativa de ilhas de áreas já exploradas (área atual = 1)
 PESO_PRINCIPAL = 5              # chance relativa da ilha principal quando liberada
+CHANCE_SECRETA = 0.10           # na falha: chance de achar uma Ilha Secreta (Novo Mundo)
+CHANCE_CALM = 0.50              # na falha de agulha Instável: chance de achar uma ilha do Calm Belt
+PROG_SECRETA = 2.0              # progressão ao explorar uma Ilha Secreta
+PROG_CALM = 3.0                 # progressão ao explorar uma ilha do Calm Belt
 
 AGULHAS = {
     "E": {"rotulo": "Estável", "emoji": "🟢", "cd": 0, "prog": 1.0},
@@ -246,6 +250,8 @@ def viajar(estado: dict, ilhas: list, agulha: int, sucesso: bool, rng=random) ->
         return e, {"tipo": "falha_totto", "ilha": None, "prog": 0.0}
 
     if ag["tipo"] == "I":
+        if rng.random() >= CHANCE_CALM:
+            return e, {"tipo": "falha_nada", "ilha": None, "prog": 0.0, "calm": True}
         achadas = _nomes(e["calm"])
         candidatas = [i for i in ilhas if i["tipo"] == "calm" and _chave(i["nome"]) not in achadas]
         if not candidatas:
@@ -253,8 +259,11 @@ def viajar(estado: dict, ilhas: list, agulha: int, sucesso: bool, rng=random) ->
         ilha = rng.choice(candidatas)
         e["calm"].append(ilha["nome"])
         e["local"] = ilha["nome"]
-        return e, {"tipo": "calm", "ilha": ilha["nome"], "prog": 0.0, "nivel": ilha.get("nota", "")}
+        e["prog_area"] += PROG_CALM
+        return e, {"tipo": "calm", "ilha": ilha["nome"], "prog": PROG_CALM, "nivel": ilha.get("nota", "")}
 
+    if rng.random() >= CHANCE_SECRETA:
+        return e, {"tipo": "falha_nada", "ilha": None, "prog": 0.0, "calm": False}
     achadas = _nomes(e["secretas"])
     candidatas = [i for i in ilhas if i["tipo"] == "secreta" and i["area"] == e["area"]
                   and _chave(i["nome"]) not in achadas]
@@ -263,7 +272,8 @@ def viajar(estado: dict, ilhas: list, agulha: int, sucesso: bool, rng=random) ->
     ilha = rng.choice(candidatas)
     e["secretas"].append(ilha["nome"])
     e["local"] = ilha["nome"]
-    return e, {"tipo": "secreta", "ilha": ilha["nome"], "prog": 0.0}
+    e["prog_area"] += PROG_SECRETA
+    return e, {"tipo": "secreta", "ilha": ilha["nome"], "prog": PROG_SECRETA}
 
 
 # ---------------------------------------------------------------------------
