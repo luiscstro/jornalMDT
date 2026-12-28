@@ -39,6 +39,7 @@ Ilhas: gerencie pelo painel `/navegacao` > 🏝️ Ilhas (➕ Adicionar / ➖ Re
    - Dentro: só ilhas `totto_ilha`, todas Estáveis, CD normal, +1 progressão cada, também contando pra área.
    - Sair: Sair (painel `/navegacao` > 🍬) exige 5 progressões lá dentro. Depois, Totto vira ilha comum (uma agulha só) e dá pra voltar com as mesmas regras.
 7. Painel `/navegacao`: ver progresso e **ilhas visitadas** (por área, Totto, secretas e Calm Belt, na ordem da viagem), ✏️ Ajustar (área, progressão, local, flag de Totto; dessincroniza o Log Pose), 🍬 Sair de Totto, 🧭 Navegar, criar bando.
+   - Na tela de ilhas visitadas, ➕ Adicionar / ➖ Retirar (pelo nome) corrigem a lista à mão: não mexem em área, progressão nem local. Ilha secreta/Calm Belt vai pra própria lista; Totto Land (o arquipélago) não entra. Retirar devolve a ilha ao sorteio. Adicionar uma ilha que o Log Pose atual aponta dessincroniza o Log Pose.
 
 ## Botões persistentes
 

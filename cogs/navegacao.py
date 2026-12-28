@@ -556,6 +556,14 @@ class VoltarBandoView(PainelBase):
         super().__init__()
         self.nome = nome
 
+    @discord.ui.button(label="Adicionar", style=discord.ButtonStyle.success, emoji="➕")
+    async def adicionar(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.send_modal(VisitadaModal(self.nome, adicionar=True))
+
+    @discord.ui.button(label="Retirar", style=discord.ButtonStyle.danger, emoji="➖")
+    async def retirar(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.send_modal(VisitadaModal(self.nome, adicionar=False))
+
     @discord.ui.button(label="Voltar ao bando", style=discord.ButtonStyle.secondary, emoji="⬅️")
     async def voltar(self, interaction: discord.Interaction, button: discord.ui.Button):
         await interaction.response.defer()
@@ -669,6 +677,41 @@ class AjustarModal(discord.ui.Modal, title="Ajustar bando"):
             await interaction.followup.send(
                 ("✅ Ajustado (o Log Pose foi dessincronizado): " + ", ".join(mudancas)) if mudancas else "Nada mudou.", ephemeral=True)
         except ndb.ErroBanco as e:
+            await _responder_erro(interaction, str(e))
+
+
+class VisitadaModal(discord.ui.Modal):
+    """Adiciona/retira uma ilha das visitadas do bando (correção manual; não mexe em progressão)."""
+
+    def __init__(self, bando: str, adicionar: bool):
+        super().__init__(title="Adicionar ilha visitada" if adicionar else "Retirar ilha visitada")
+        self.bando = bando
+        self.adicionar = adicionar
+        self.ilha = discord.ui.TextInput(label="Nome da ilha", max_length=80)
+        self.add_item(self.ilha)
+
+    async def on_submit(self, interaction: discord.Interaction):
+        await interaction.response.defer()
+        nome = self.ilha.value.strip()
+        try:
+            async with _lock(self.bando):
+                estado = await _bd(ndb.obter_bando, self.bando)
+                if not estado:
+                    await _mostrar_menu(interaction)
+                    return
+                if self.adicionar:
+                    ilhas = await _bd(ndb.listar_ilhas)
+                    novo, ilha = eng.marcar_visitada(estado, ilhas, nome)
+                    registrada, acao, msg = ilha["nome"], "visitada_add", f"✅ **{ilha['nome']}** marcada como visitada."
+                else:
+                    novo, registrada = eng.desmarcar_visitada(estado, nome)
+                    acao, msg = "visitada_rem", f"🗑️ **{registrada}** retirada das visitadas (pode ser sorteada de novo)."
+                await _bd(ndb.salvar_bando, novo)
+                await _bd(ndb.registrar_log, self.bando, acao, registrada)
+                ilhas = await _bd(ndb.listar_ilhas)
+            await interaction.edit_original_response(embed=_embed_visitadas(novo, ilhas), view=VoltarBandoView(self.bando))
+            await interaction.followup.send(msg + " Progressão e local não mudaram.", ephemeral=True)
+        except (eng.ErroRegra, ndb.ErroBanco) as e:
             await _responder_erro(interaction, str(e))
 
 

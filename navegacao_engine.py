@@ -303,6 +303,43 @@ def formatar_prog(valor: float) -> str:
 # Ilhas visitadas (pro painel)
 # ---------------------------------------------------------------------------
 
+def _lista_da_ilha(ilha: dict) -> str:
+    """Em qual lista do estado a ilha é registrada."""
+    return {"secreta": "secretas", "calm": "calm"}.get(ilha["tipo"], "visitadas")
+
+
+def marcar_visitada(estado: dict, ilhas: list, nome: str):
+    """Marca uma ilha cadastrada como visitada (correção manual da staff).
+    Não mexe em área, progressão nem local. Devolve (novo_estado, ilha)."""
+    ilha = next((i for i in ilhas if _chave(i["nome"]) == _chave(nome)), None)
+    if ilha is None:
+        raise ErroRegra(f"Não achei a ilha **{nome.strip()}** no cadastro. Confira o nome em `/navegacao` > 🏝️ Ilhas.")
+    if ilha["tipo"] == "totto":
+        raise ErroRegra("Totto Land não entra em ilhas visitadas: ela é controlada pelo ✏️ Ajustar (Está em Totto Land?).")
+    e = copy.deepcopy(estado)
+    lista = _lista_da_ilha(ilha)
+    if _chave(ilha["nome"]) in _nomes(e[lista]):
+        raise ErroRegra(f"**{ilha['nome']}** já está nas ilhas visitadas desse bando.")
+    e[lista].append(ilha["nome"])
+    if any(_chave(a.get("ilha")) == _chave(ilha["nome"]) for a in e["agulhas"]):
+        e["agulhas"] = []  # o Log Pose atual apontava pra ela: invalida
+        e["totto_apontado"] = False
+        e["totto_ressinc_em"] = None
+        e["sync_id"] = e.get("sync_id", 0) + 1
+    return e, ilha
+
+
+def desmarcar_visitada(estado: dict, nome: str):
+    """Tira uma ilha das visitadas (ela volta a poder ser sorteada). Devolve (novo_estado, nome_registrado)."""
+    e = copy.deepcopy(estado)
+    for lista in ("visitadas", "secretas", "calm"):
+        for registrada in e[lista]:
+            if _chave(registrada) == _chave(nome):
+                e[lista].remove(registrada)
+                return e, registrada
+    raise ErroRegra(f"**{nome.strip()}** não está nas ilhas visitadas desse bando.")
+
+
 def resumo_visitadas(estado: dict, ilhas: list) -> list:
     """[(rótulo, [nomes na ordem da viagem], total_na_categoria)] — só categorias com algo
     visitado ou com total > 0. Ilhas que não existem mais no banco vão em "Outras"."""

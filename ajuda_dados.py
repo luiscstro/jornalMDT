@@ -59,7 +59,7 @@ COMANDOS = {
             "Abre o **painel de controle** da navegação (só você vê). Escolha um bando no menu pra:\n"
             "🧭 **Navegar**: sincroniza o Log Pose e posta a mensagem com GIF e botões no canal.\n"
             "🏝️ **Ilhas visitadas**: lista na ordem da viagem, por Área 1 a 4, Totto Land, Ilhas Secretas e Calm Belt, "
-            "com visitadas/total de cada grupo.\n"
+            "com visitadas/total de cada grupo. Ali dá pra **➕ Adicionar** ou **➖ Retirar** uma ilha pelo nome (não altera progressão).\n"
             "🍬 **Sair de Totto**: libera o bando do arquipélago (exige 5 progressões lá dentro).\n"
             "✏️ **Ajustar**: corrige área, progressão, local e se está em Totto Land (dessincroniza o Log Pose).\n"
             "🔄 **Atualizar** e ⬅️ **Voltar**.\n\n"
